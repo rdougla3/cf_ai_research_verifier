@@ -1,0 +1,11 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.env.*
+dist/
+public/app.js
+public/app.js.map
+coverage/
+*.log
+.DS_Store

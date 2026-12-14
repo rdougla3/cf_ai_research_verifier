@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>CF Research Verifier — Citation-Verified Security &amp; Systems Agent</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand-group">
+            <span class="brand-mark" aria-hidden="true">◆</span>
+            <span class="brand-name">Research Verifier</span>
+            <span id="conn-badge" class="status-pill status-connecting" title="Agent WebSocket connection">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="conn-text">Connecting</span>
+            </span>
+            <span id="model-badge" class="meta-chip" title="Cloudflare Workers AI model">
+              Llama 3.3 70B
+            </span>
+          </div>
+
+          <div class="toolbar-actions">
+            <select
+              id="thread-select"
+              class="thread-select"
+              aria-label="Conversation threads"
+            >
+              <option value="">New research thread</option>
+            </select>
+            <button
+              id="new-thread-btn"
+              type="button"
+              class="btn btn-secondary"
+              title="Start a new research thread"
+            >
+              + New
+            </button>
+            <button
+              id="delete-thread-btn"
+              type="button"
+              class="btn btn-ghost"
+              title="Delete current thread"
+              hidden
+            >
+              Delete
+            </button>
+            <button
+              id="theme-toggle-btn"
+              type="button"
+              class="btn btn-ghost"
+              aria-label="Cycle color theme"
+              title="Theme: System"
+            >
+              Auto
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-scroll" class="main-scroll">
+        <div class="content-column">
+          <section id="empty-state" class="empty-state">
+            <h1 class="hero-title">Citation-Verified Security &amp; Systems Research</h1>
+            <p class="hero-subtitle">
+              Powered by Cloudflare Workers AI (Llama 3.3 70B), Workflows, and Durable Object SQLite.
+              Queries NVD, CISA KEV, OSV.dev, and primary technical writeups, then audits every claim
+              against retrieved source passages before answering.
+            </p>
+
+            <div class="starter-grid" role="list" aria-label="Example security research prompts">
+              <button
+                type="button"
+                class="starter-card"
+                data-prompt="Analyze CVE-2023-44487 (HTTP/2 Rapid Reset): exploitation status in CISA KEV, protocol root cause, and edge proxy mitigations."
+              >
+                <span class="starter-tag">CVE-2023-44487 · DDoS &amp; Protocol Defense</span>
+                <span class="starter-text">
+                  Analyze HTTP/2 Rapid Reset: CISA KEV exploitation status, protocol root cause, and proxy mitigations.
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="starter-card"
+                data-prompt="What versions of XZ Utils were affected by CVE-2024-3094, is it listed in CISA KEV, and how did the liblzma sshd hook operate?"
+              >
+                <span class="starter-tag">CVE-2024-3094 · Supply Chain</span>
+                <span class="starter-text">
+                  What versions of XZ Utils were affected by CVE-2024-3094, is it in CISA KEV, and how did the sshd hook operate?
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="starter-card"
+                data-prompt="Summarize CVE-2024-6387 (OpenSSH RegreSSHion): signal-handler race condition, affected versions, CISA KEV status, and remediation."
+              >
+                <span class="starter-tag">CVE-2024-6387 · Memory Safety</span>
+                <span class="starter-text">
+                  Summarize OpenSSH RegreSSHion: signal-handler race condition, affected versions, KEV status, and remediation.
+                </span>
+              </button>
+            </div>
+          </section>
+
+          <section id="thread-feed" class="thread-feed" aria-live="polite" hidden></section>
+        </div>
+      </main>
+
+      <footer class="composer-bar">
+        <div class="content-column">
+          <div id="error-banner" class="error-banner" role="alert" hidden></div>
+          <form id="composer-form" class="composer-card">
+            <label for="question-input" class="sr-only">Research question</label>
+            <textarea
+              id="question-input"
+              class="composer-input"
+              rows="1"
+              maxlength="1200"
+              placeholder="Ask a security or systems research question (e.g., CVE-2024-6387, protocol RFCs, package advisories)…"
+              required
+            ></textarea>
+            <div class="composer-footer">
+              <span id="memory-hint" class="memory-hint">
+                Zero-key connectors: NIST NVD · CISA KEV · OSV.dev · Technical Web
+              </span>
+              <button id="submit-btn" type="submit" class="btn btn-primary">
+                Verify &amp; Answer
+              </button>
+            </div>
+          </form>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

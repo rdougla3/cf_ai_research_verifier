@@ -1,0 +1,32 @@
+{
+  "name": "cf-ai-research-verifier",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rdougla3/cf_ai_research_verifier.git"
+  },
+  "description": "Citation-Verified Security & Systems Research Agent built on Cloudflare Workers AI (Llama 3.3 70B), Cloudflare Workflows, Agents SDK, and Durable Object SQLite.",
+  "type": "module",
+  "scripts": {
+    "build:client": "esbuild src/client/app.ts --bundle --format=esm --target=es2022 --outfile=public/app.js --sourcemap",
+    "build": "npm run build:client && npm run typecheck",
+    "dev": "npm run build:client && wrangler dev --port 8788",
+    "deploy": "npm run build && wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.client.json",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "agents": "^0.8.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260405.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0",
+    "wrangler": "^4.16.0"
+  }
+}
