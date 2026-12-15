@@ -278,6 +278,13 @@ export class ResearchAgent extends Agent<AppEnv, AgentState> {
     }
 
     const now = Date.now();
+    const recentRuns = this.sql<{ cnt: number }>`
+      SELECT COUNT(*) AS cnt FROM runs WHERE created_at > ${now - 3_600_000}
+    `;
+    if ((Number(recentRuns[0]?.cnt) || 0) >= 25) {
+      throw new Error("Session rate limit reached (25 verification runs per hour). Please wait before starting another run.");
+    }
+
     let threadId = (input?.threadId || this.state?.activeThreadId || "").trim();
 
     const existingThread = threadId

@@ -4,6 +4,8 @@ A 100% Cloudflare-native AI research agent that retrieves authoritative security
 
 Works out of the box with **zero third-party API keys**.
 
+**Live Demo:** https://cf-ai-research-verifier.rdouglas-cf0.workers.dev
+
 ---
 
 ## Cloudflare Architecture Mapping
@@ -121,5 +123,6 @@ No secrets are required. Two optional enhancements are supported:
 
 - **Outbound SSRF Guard** ([`isSafePublicHttpsUrl`](./src/server/retrieval.ts)): Blocks non-HTTPS URLs, non-443 ports, `localhost`, IPv6 loopback/link-local, RFC1918 private networks, and cloud metadata IPs (`169.254.169.254`) before streaming external advisories through `HTMLRewriter` (capped at 512 KB per page).
 - **Strict XSS-Safe Markdown Renderer** ([`src/client/markdown.ts`](./src/client/markdown.ts)): Escapes all raw HTML characters from model output and external source titles/excerpts prior to rendering GFM formatting and `[n]` citation chips.
+- **Session Rate Guard** ([`src/server/agent.ts`](./src/server/agent.ts)): Enforces a SQLite-backed per-session cap (25 verification runs/hour) on public deployments to protect Workers AI token budgets.
 
 See [`PROMPTS.md`](./PROMPTS.md) for full system steering prompts and structured JSON schemas.
