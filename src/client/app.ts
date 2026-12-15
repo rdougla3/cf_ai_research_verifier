@@ -177,25 +177,31 @@ function renderStepperHtml(run: ResearchRunRecord): string {
 
 function renderClaimItemHtml(claim: ClaimVerification): string {
   const label = claim.verification_label;
-  const badgeClass =
-    label === "supported"
-      ? "badge badge-verified"
-      : label === "contradicted"
-        ? "badge badge-disputed"
-        : "badge badge-abstained";
-  const badgeText =
-    label === "supported"
-      ? "Supported"
-      : label === "contradicted"
-        ? "Contradicted"
-        : "Insufficient";
+  let badgeClass = "badge badge-abstained";
+  let badgeText = "Unsupported";
 
+  if (label === "supported") {
+    badgeClass = "badge badge-verified";
+    badgeText = "Supported";
+  } else if (label === "contradicted") {
+    badgeClass = claim.handled_in_draft ? "badge badge-disputed" : "badge badge-abstained";
+    badgeText = "Contradicted";
+  } else if (claim.handled_in_draft) {
+    badgeClass = "badge badge-disputed";
+    badgeText = "Qualified Gap";
+  }
+
+  const handledClass = claim.handled_in_draft
+    ? "connector-tag tag-handled"
+    : "connector-tag tag-unhandled";
+  const handledText = claim.handled_in_draft ? "Handled in draft" : "Unhandled in draft";
   const cites = (claim.citation_ids || []).map((n) => `[${n}]`).join(" ");
 
   return `
     <div class="claim-item">
       <div class="claim-top">
         <span class="${badgeClass}">${badgeText}</span>
+        <span class="${handledClass}">${handledText}</span>
         ${cites ? `<span class="connector-tag">${escapeHtml(cites)}</span>` : ""}
         ${claim.source_quality ? `<span class="connector-tag">${escapeHtml(claim.source_quality)}</span>` : ""}
       </div>
@@ -203,6 +209,16 @@ function renderClaimItemHtml(claim: ClaimVerification): string {
       ${
         claim.supporting_excerpt
           ? `<blockquote class="claim-excerpt">“${escapeHtml(claim.supporting_excerpt)}”</blockquote>`
+          : ""
+      }
+      ${
+        claim.verification_reason
+          ? `<p class="claim-reason">${escapeHtml(claim.verification_reason)}</p>`
+          : ""
+      }
+      ${
+        !claim.handled_in_draft && claim.fix_suggestion
+          ? `<p class="claim-reason">Fix note: ${escapeHtml(claim.fix_suggestion)}</p>`
           : ""
       }
     </div>
@@ -234,17 +250,28 @@ function renderCompletedRunHtml(run: ResearchRunRecord, openDetailsIds: Readonly
   const report = run.report!;
   const claims = run.validation?.claims ?? [];
   const supportedCount = claims.filter((c) => c.verification_label === "supported").length;
+  const qualifiedCount = claims.filter(
+    (c) => c.verification_label !== "supported" && c.handled_in_draft,
+  ).length;
+  const fullyVerified = !(run.validation?.revision_needed);
 
   const outcomeBadge =
     report.outcome === "answered"
-      ? `<span class="badge badge-verified">✓ Verified Report</span>`
+      ? fullyVerified
+        ? `<span class="badge badge-verified">✓ Verified Report</span>`
+        : `<span class="badge badge-disputed">⚠ Partially Verified</span>`
       : report.outcome === "disputed"
         ? `<span class="badge badge-disputed">⚠ Disputed Evidence</span>`
         : `<span class="badge badge-abstained">○ Insufficient Evidence</span>`;
 
+  const claimsSummaryLabel =
+    qualifiedCount > 0
+      ? `${supportedCount} supported · ${qualifiedCount} qualified / ${claims.length}`
+      : `${supportedCount}/${claims.length} supported`;
+
   const durationSec = run.metrics ? `${(run.metrics.durationMs / 1000).toFixed(1)}s` : "";
   const metricsSummary = [
-    claims.length > 0 ? `${supportedCount}/${claims.length} claims supported` : "",
+    claims.length > 0 ? claimsSummaryLabel : "",
     `${report.citations.length} cited`,
     run.metrics ? `${run.metrics.sourcesCount} retrieved` : "",
     durationSec,
@@ -268,7 +295,7 @@ function renderCompletedRunHtml(run: ResearchRunRecord, openDetailsIds: Readonly
       <details id="${escapeHtml(claimsDetailId)}" class="audit-details" ${openDetailsIds.has(claimsDetailId) ? "open" : ""}>
         <summary class="audit-summary">
           <span>Claim verification audit</span>
-          <span class="summary-meta">${supportedCount}/${claims.length} supported</span>
+          <span class="summary-meta">${escapeHtml(claimsSummaryLabel)}</span>
         </summary>
         <div class="audit-panel">
           ${

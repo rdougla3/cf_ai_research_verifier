@@ -78,8 +78,8 @@ Instructions:
 4. Rate source_quality briefly (e.g., "Primary (NIST NVD)", "Primary (CISA KEV)", "Primary (OSV.dev)", "Engineering writeup", "Secondary reference").
 5. Set handled_in_draft=true ONLY when:
    - supported claims carry an accurate inline citation;
-   - contradicted claims are explicitly framed as disputed;
-   - insufficient claims are explicitly qualified as unverified/unknown rather than stated as fact.
+   - contradicted claims are explicitly framed as disputed rather than settled fact;
+   - insufficient claims explicitly use hedging/abstention language in the draft sentence (e.g., "not specified", "unclear", "unconfirmed", "unknown") rather than stating the claim as settled fact. If an unbacked claim is stated as fact, you MUST set handled_in_draft=false.
    Otherwise set handled_in_draft=false and provide a concrete fix_suggestion.
 ```
 

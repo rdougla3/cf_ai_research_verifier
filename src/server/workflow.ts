@@ -25,7 +25,7 @@ import {
 } from "./verifier";
 
 const MAX_SEARCH_ROUNDS = 2;
-const MAX_REVISION_ROUNDS = 1;
+const MAX_REVISION_ROUNDS = 2;
 
 export class ResearchWorkflow extends AgentWorkflow<
   ResearchAgent,

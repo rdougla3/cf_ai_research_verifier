@@ -701,6 +701,22 @@ body {
   font-style: italic;
 }
 
+.claim-reason {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.tag-handled {
+  color: var(--ok-fg);
+  border-color: var(--ok-fg);
+}
+
+.tag-unhandled {
+  color: var(--err-fg);
+  border-color: var(--err-fg);
+}
+
 .connector-tag {
   font-family: var(--font-mono);
   font-size: 0.7rem;
